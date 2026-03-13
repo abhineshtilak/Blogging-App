@@ -1,0 +1,20 @@
+<%- include("partials/nav") %>
+
+<form action="/addpost" method="post">
+
+
+    
+<div class="mb-2 form-control-sm" >
+  <label for="exampleFormControlInput1" class="form-label">Blog Title<Title></Title></label>
+  <input type="text" name="title" class="form-control" id="exampleFormControlInput1" placeholder="Write your title">
+</div>
+<div class="mb-3 form-control-sm">
+  <label for="exampleFormControlTextarea1" class="form-label">Content..</label>
+  <textarea class="form-control" name="content" id="exampleFormControlTextarea1" rows="3"></textarea>
+
+  
+</div>
+
+<button type="submit" class="btn btn-primary">Submit</button>
+
+</form>

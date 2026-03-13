@@ -1,0 +1,10 @@
+States: 
+
+user log in 
+
+state 
+
+
+
+!user ---> x logout
+user -----> logout

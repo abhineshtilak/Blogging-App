@@ -1,0 +1,36 @@
+<%- include("partials/nav") %>
+
+<div class="container mt-5" style="max-width:500px;">
+  <form action="/register" method="post">
+
+    <% if(already) { %>
+<div class="alert alert-danger alert-dismissible fade show" role="alert">
+  <strong>Holy guacamole!</strong> You should check in on some of those fields below.
+  <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
+    <% } %>
+
+    <div class="mb-3">
+      <label for="name" class="form-label">Full Name</label>
+      <input type="text" class="form-control" id="name" placeholder="Enter your name" name="username">
+    </div>
+
+    <div class="mb-3">
+      <label for="contact" class="form-label">Contact Number</label>
+      <input type="tel" class="form-control" id="contact" placeholder="Enter contact number" name="contact">
+    </div>
+
+    <div class="mb-3">
+      <label for="email" class="form-label">Email Address</label>
+      <input type="email" class="form-control" id="email" placeholder="Enter email" name="useremail">
+    </div>
+
+    <div class="mb-3">
+      <label for="password" class="form-label">Password</label>
+      <input type="password" class="form-control" id="password" placeholder="Enter password" name="password">
+    </div>
+
+    <button type="submit" class="btn btn-primary w-100">Submit</button>
+
+  </form>
+</div>

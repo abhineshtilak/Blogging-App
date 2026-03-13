@@ -1,0 +1,74 @@
+*User Authentication Flow*
+*1️. Entry Options*
+• Sign in with Google
+• Register / Login with Email
+
+*Google Login*
+
+1. Click “Sign in with Google”
+2. Google returns name, email, googleId
+3. Check database:
+   ✔ Exists → Login
+   ✔ Not exists → Create account
+4. Mark verified = true
+5. Redirect to Dashboard
+
+*User Registration*
+
+1. User enters:
+   • Name
+   • Email
+   • Contact
+   • Age
+   • Password
+
+2. Check email:
+   ✔ Exists → reject
+   ✔ New → continue
+
+3. Hash password (salt + rounds)
+
+4. Generate OTP → send to email
+
+
+*OTP Verification*
+
+1. User enters OTP
+2. Check OTP:
+   ✔ Correct → isVerified = 1 → Login
+   ❌ Wrong → ask again
+
+
+ *Login with Email*
+
+1. Enter email & password
+
+2. Find user
+
+3. Compare password hash
+   ✔ Match → continue
+   ❌ Wrong → error
+
+4. Check verification:
+   ✔ Verified → Dashboard
+   ❌ Not verified → send OTP
+
+ *Password Security*
+Password + Salt + Algorithm → Hashed
+Login → hash again → compare
+
+*User Database Fields*
+• name
+• email
+• contact
+• password (hashed)
+• isVerified
+• googleId (optional)
+• otp
+• otpExpiry
+
+# Final Flow: 
+Register → OTP → Verify → Login
+Login → Check → Dashboard
+Google login → direct access
+

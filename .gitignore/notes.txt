@@ -1,0 +1,477 @@
+blogging app:
+
+1. db connection
+2. post -> create -> db save
+3. post read <-> db <-> ejs
+4. post delete <-> db <-> ejs
+5. post -> in a bigger view + timestamp
+
+
+
+------------------
+const multer = require("multer");
+
+// storage config
+const storage = multer.diskStorage({
+    destination: function (req, file, cb) {
+        cb(null, "uploads/");
+    },
+    filename: function (req, file, cb) {
+        cb(null, Date.now() + path.extname(file.originalname));
+    }
+});
+
+const upload = multer({ storage: storage });
+
+// for displaying images
+app.use("/uploads", express.static("uploads"));
+
+
+------------
+
+
+<form action="/addpost" method="post" enctype="multipart/form-data">
+
+<div class="mb-2 form-control-sm">
+  <label class="form-label">Blog Title</label>
+  <input type="text" name="title" class="form-control" placeholder="Write your title">
+</div>
+
+<div class="mb-3 form-control-sm">
+  <label class="form-label">Content..</label>
+  <textarea class="form-control" name="content" rows="3"></textarea>
+</div>
+
+<div class="mb-3">
+  <label class="form-label">Upload Image</label>
+  <input type="file" name="image" class="form-control">
+</div>
+
+<button type="submit" class="btn btn-primary">Submit</button>
+</form>
+
+
+---------------
+app.post("/addpost", upload.single("image"), (req, res) => {
+    const { title, content } = req.body;
+    const image = req.file ? req.file.filename : null;
+
+    let sql = "INSERT INTO Blog (Title, Content, image) VALUES (?,?,?)";
+
+    db.query(sql, [title, content, image], (err) => {
+        if (err) {
+            console.log("Data save nhi hua", err);
+            res.send("Data not submitted!");
+        } else {
+            res.redirect("/");
+        }
+    });
+});
+-------------------
+<% blogs.forEach(blog => { %>
+
+<h3><%= blog.Title %></h3>
+<p><%= blog.Content %></p>
+
+<% if(blog.image){ %>
+    <img src="/uploads/<%= blog.image %>" width="200">
+<% } %>
+
+<small>Posted on: <%= blog.created_at.toLocaleString() %></small>
+
+<hr>
+
+<% }) %>
+
+
+
+#######################################################
+detailed explaination :'
+#######################################################
+
+
+
+
+Perfect — now you’re at the point where things start to feel **real**.
+Let’s decode this route **like a machine executes it**, not like a textbook.
+
+---
+
+# 🔥 THE LINE THAT DOES THE MAGIC
+
+```js
+upload.single("image")
+```
+
+This is called **middleware**.
+
+It runs **before** your route function executes.
+
+### What it means:
+
+👉 accept **one file**
+👉 from form field named `"image"`
+👉 process it using Multer
+👉 store it on disk
+👉 attach file info to `req.file`
+
+---
+
+## 🧠 Why `"image"`?
+
+Because in your form:
+
+```html
+<input type="file" name="image">
+```
+
+The **name attribute** must match.
+
+If you wrote:
+
+```js
+upload.single("photo")
+```
+
+it would NOT work.
+
+---
+
+## 🔥 What happens internally
+
+When form submits:
+
+1️⃣ Multer reads incoming file
+2️⃣ runs destination()
+3️⃣ runs filename()
+4️⃣ saves file
+5️⃣ creates `req.file`
+6️⃣ passes control to your route
+
+---
+
+# 🧩 Now full route explained line-by-line
+
+---
+
+## 🔹 Route definition
+
+```js
+app.post("/addpost", upload.single("image"), (req, res) => {
+```
+
+### Breakdown:
+
+### `app.post`
+
+→ Express method
+→ handles POST requests
+
+### `"/addpost"`
+
+→ route URL
+→ form action must match:
+
+```html
+<form action="/addpost" method="post">
+```
+
+### `upload.single("image")`
+
+→ multer middleware (runs first)
+
+### `(req, res) => {}`
+
+→ your route handler runs AFTER upload
+
+---
+
+# 🔹 Get form data
+
+```js
+const { title, content } = req.body;
+```
+
+This uses **object destructuring**.
+
+Equivalent to:
+
+```js
+const title = req.body.title;
+const content = req.body.content;
+```
+
+Data comes from:
+
+```html
+<input name="title">
+<textarea name="content">
+```
+
+---
+
+# 🔹 Get uploaded image filename
+
+```js
+const image = req.file ? req.file.filename : null;
+```
+
+### ❓ What is `req.file`?
+
+Created by Multer.
+
+Example:
+
+```js
+req.file = {
+ filename: "1708700203.png",
+ path: "uploads/1708700203.png"
+}
+```
+
+---
+
+### ❓ What is this syntax?
+
+This is a **ternary operator**:
+
+```js
+condition ? value_if_true : value_if_false
+```
+
+So:
+
+| case          | result         |
+| ------------- | -------------- |
+| file uploaded | filename saved |
+| no file       | null           |
+
+Equivalent:
+
+```js
+let image;
+
+if(req.file){
+  image = req.file.filename;
+} else {
+  image = null;
+}
+```
+
+---
+
+# 🔹 SQL Query
+
+```js
+let sql = "INSERT INTO Blog (Title, Content, image) VALUES (?,?,?)";
+```
+
+This prepares SQL statement.
+
+`?` are placeholders.
+
+This prevents:
+
+✔ SQL injection
+✔ hacking
+✔ syntax issues
+
+---
+
+# 🔹 Execute database query
+
+```js
+db.query(sql, [title, content, image], (err) => {
+```
+
+### Breakdown:
+
+### `db.query()`
+
+→ runs SQL
+
+### `sql`
+
+→ query string
+
+### `[title, content, image]`
+
+→ values inserted into placeholders
+
+So query becomes:
+
+```sql
+INSERT INTO Blog (Title, Content, image)
+VALUES ('My title', 'My content', '1708700203.png');
+```
+
+---
+
+# 🔹 Error handling
+
+```js
+if (err) {
+    console.log("Data save nhi hua", err);
+    res.send("Data not submitted!");
+}
+```
+
+If database fails:
+
+✔ logs error
+✔ sends message to browser
+
+---
+
+# 🔹 Success response
+
+```js
+else {
+    res.redirect("/");
+}
+```
+
+If successful:
+
+👉 redirects to homepage
+👉 page refresh shows new blog
+
+---
+
+# 🔥 Full Flow (What Happens When User Clicks Submit)
+
+### Step-by-step:
+
+1️⃣ form submits
+2️⃣ request reaches server
+3️⃣ multer middleware runs
+4️⃣ file saved to uploads folder
+5️⃣ filename stored in `req.file`
+6️⃣ title/content read from form
+7️⃣ data inserted into database
+8️⃣ browser redirected to homepage
+
+---
+
+# 🔥 What if user doesn’t upload image?
+
+Then:
+
+```js
+req.file === undefined
+```
+
+So:
+
+```js
+image = null
+```
+
+Database stores NULL.
+
+---
+
+# 🔥 What if we remove upload.single()?
+
+Then:
+
+❌ file won’t upload
+❌ req.file undefined
+❌ image lost
+
+---
+
+# 🔥 Other multer options
+
+### single file
+
+```js
+upload.single("image")
+```
+
+### multiple files
+
+```js
+upload.array("images", 5)
+```
+
+### multiple fields
+
+```js
+upload.fields([
+ { name: "image", maxCount: 1 },
+ { name: "gallery", maxCount: 5 }
+])
+```
+
+---
+
+# 🧠 Visual Analogy
+
+Think of it like a hotel check-in:
+
+* multer = receptionist
+* destination = room assignment
+* filename = room number
+* req.body = guest details
+* req.file = luggage tag
+* database = hotel register
+
+---
+
+# ✅ ULTRA SIMPLE SUMMARY
+
+### upload.single("image")
+
+→ handles one file upload
+→ field name must match form
+
+### req.body
+
+→ form text data
+
+### req.file
+
+→ uploaded file info
+
+### ternary operator
+
+→ store filename or null
+
+### SQL query
+
+→ inserts blog with image
+
+---
+
+If you want next:
+
+✅ diagram of full upload flow
+✅ allow multiple images
+✅ delete image when blog deleted
+✅ validate file size & type
+✅ store images like Instagram (cloud)
+
+Just say.
+
+
+
+
+
+
+
+OTP AUTHENTICAITON
+
+GOOGLE OATH (SELF GITHUB)
+
+FORGET PASSWORD
+
+SESSIONS AND JWT TOKENS, logout
+
+linking post and users
+
+middlewares and authorization
+
+admin and user roles
+
+deployment.
