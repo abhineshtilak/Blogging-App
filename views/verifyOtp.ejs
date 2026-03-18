@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Verify OTP</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f8;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            width: 350px;
+            text-align: center;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+
+        h2 {
+            margin-bottom: 10px;
+        }
+
+        p {
+            color: gray;
+            font-size: 14px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 15px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            width: 100%;
+            margin-top: 20px;
+            padding: 10px;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #45a049;
+        }
+
+        .resend {
+            margin-top: 15px;
+            font-size: 13px;
+        }
+
+        .resend a {
+            color: #007bff;
+            text-decoration: none;
+        }
+
+        .error {
+            color: red;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Verify OTP</h2>
+    <p>OTP sent to <b><%= email %></b></p>
+
+    <form action="/auth/verify-otp" method="POST">
+        
+        <!-- Hidden email -->
+        <input type="hidden" name="email" value="<%= email %>">
+
+        <!-- OTP input -->
+        <input 
+            type="text" 
+            name="otp" 
+            placeholder="Enter 6-digit OTP" 
+            maxlength="6"
+            required
+        >
+
+        <button type="submit">Verify</button>
+    </form>
+
+    <div class="resend">
+        Didn't receive OTP? <a href="/auth/resend-otp?email=<%= email %>">Resend</a>
+    </div>
+
+    <% if (typeof error !== 'undefined') { %>
+        <div class="error"><%= error %></div>
+    <% } %>
+</div>
+
+</body>
+</html>
